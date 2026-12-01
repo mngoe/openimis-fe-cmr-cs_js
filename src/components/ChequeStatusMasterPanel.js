@@ -11,7 +11,6 @@ import {
   NumberInput,
   withModulesManager,
 } from "@openimis/fe-core";
-import ChequeStatusPicker from "../pickers/ChequeStatusPicker";
 
 const styles = (theme) => ({
   paper: theme.paper.paper,

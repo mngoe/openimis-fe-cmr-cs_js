@@ -7,10 +7,13 @@ node_modules
 # builds
 build
 dist
+/dist
 .rpt2_cache
 
 # misc
 .DS_Store
+**/.DS_Store
+*/*.DS_Store
 ./.DS_Store
 ./git/.DS_Store
 .env
@@ -24,5 +27,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 yarn.lock
+package-lock.json
 
 .vscode/launch.json

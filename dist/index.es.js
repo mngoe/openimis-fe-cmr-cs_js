@@ -37,12 +37,12 @@ var messages_en = {
 	"cmr_cs.table": "Table Check ({count})",
 	"cmr_cs.duplicateTableList": "Duplicate  ({count})",
 	"cmr_cs-list.null": "All",
-	"cmr_cs-list.New": "New",
-	"cmr_cs-list.Used": "Used",
-	"cmr_cs-list.Cancel": "Cancel",
-	"cmr_cs.New": "New",
-	"cmr_cs.Used": "Used",
-	"cmr_cs.Cancel": "Cancel",
+	"cmr_cs-list.new": "New",
+	"cmr_cs-list.used": "Used",
+	"cmr_cs-list.cancel": "Cancel",
+	"cmr_cs.new": "New",
+	"cmr_cs.used": "Used",
+	"cmr_cs.cancel": "Cancel",
 	"cmr_cs.checknum": "Check Number",
 	"cmr_cs.checkstate": "Check Status",
 	"cmr_cs.checkdate": "Check Creation Date",
@@ -107,13 +107,13 @@ var messages_fr = {
 	"cmr_cs.DuplicateImport": " Les cheques present dans le fichier ont été importés. Liste des doublons détecté :  ",
 	"cmr_cs.dateFrom": "De",
 	"cmr_cs.dateTo": "A",
-	"cmr_cs.New": "Nouveau",
-	"cmr_cs.Used": "Utilisé",
-	"cmr_cs.Cancel": "Annulé",
+	"cmr_cs.new": "Nouveau",
+	"cmr_cs.used": "Utilisé",
+	"cmr_cs.cancel": "Annulé",
 	"cmr_cs-list": "Statut cheque",
-	"cmr_cs-list.New": "Nouveau",
-	"cmr_cs-list.Used": "Utilisé",
-	"cmr_cs-list.Cancel": "Annulé",
+	"cmr_cs-list.new": "Nouveau",
+	"cmr_cs-list.used": "Utilisé",
+	"cmr_cs-list.cancel": "Annulé",
 	"cmr_cs-list.null": "Tous",
 	"cmr_cs.chequeNo": "Numéro Cheque",
 	"chequeStatus.checknum": "Numéro de chèque",
@@ -261,7 +261,7 @@ function reducer() {
   }
 }
 
-var CHEQUE_STATUS = ['New', 'Used', 'Cancel'];
+var CHEQUE_STATUS = ['new', 'used', 'cancel'];
 var RIGHT_ADD = 131301;
 
 function _callSuper$c(t, o, e) { return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct$c() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e)); }
@@ -586,11 +586,12 @@ var ChequeSearcher = /*#__PURE__*/function (_Component) {
         onDoubleClick = _this$props.onDoubleClick;
         _this$props.cheques;
         var duplicatesCheque = _this$props.duplicatesCheque,
-        duplicate = _this$props.duplicate;
+        duplicate = _this$props.duplicate,
+        duplicateChequePageInfo = _this$props.duplicateChequePageInfo;
         _this$props.actionsContributionKey;
       var count = !!this.state.random && this.state.random.value;
       if (!count) {
-        count = myChequesPageInfo.totalCount;
+        count = !!duplicate ? duplicatesCheque.length : myChequesPageInfo.totalCount;
       }
       return /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement(Searcher, {
         module: "claim",
@@ -601,7 +602,7 @@ var ChequeSearcher = /*#__PURE__*/function (_Component) {
         filterPaneContributionsKey: filterPaneContributionsKey,
         items: !!duplicate ? duplicatesCheque : myCheques,
         defaultOrderBy: "-chequeImportLineDate",
-        itemsPageInfo: myChequesPageInfo,
+        itemsPageInfo: !!duplicate ? duplicateChequePageInfo : myChequesPageInfo,
         fetchingItems: fetchingCheques,
         fetchedItems: fetchedMyCheques,
         errorItems: errorCheques,
@@ -609,15 +610,18 @@ var ChequeSearcher = /*#__PURE__*/function (_Component) {
           count: count
         }) : formatMessageWithValues(intl, "cmr_cs", "table", {
           count: count
-        }),
-        rowsPerPageOptions: this.rowsPerPageOptions,
-        defaultPageSize: this.defaultPageSize,
-        fetch: this.fetch,
-        rowIdentifier: this.rowIdentifier,
+        })
+        // rowsPerPageOptions={this.rowsPerPageOptions}
+        // defaultPageSize={this.defaultPageSize}
+        ,
+        fetch: this.fetch
+        // rowIdentifier={this.rowIdentifier}
+        ,
         filtersToQueryParams: this.filtersToQueryParams,
-        rowLocked: this.rowLocked,
-        rowHighlighted: this.rowHighlighted,
-        rowHighlightedAlt: this.rowHighlightedAlt,
+        rowLocked: this.rowLocked
+        // rowHighlighted={this.rowHighlighted}
+        // rowHighlightedAlt={this.rowHighlightedAlt}
+        ,
         headers: this.headers,
         itemFormatters: this.itemFormatters,
         actions: actions,
@@ -634,7 +638,8 @@ var mapStateToProps$7 = function mapStateToProps(state) {
     fetchedMyCheques: state.cmr_cs.fetchedMyCheques,
     myCheques: state.cmr_cs.myCheques,
     duplicatesCheque: state.cmr_cs.duplicatesCheque,
-    myChequesPageInfo: state.cmr_cs.myChequesPageInfo
+    myChequesPageInfo: state.cmr_cs.myChequesPageInfo,
+    duplicateChequePageInfo: state.cmr_cs.duplicateChequePageInfo
   };
 };
 var mapDispatchToProps$7 = function mapDispatchToProps(dispatch) {
@@ -864,7 +869,7 @@ var ChequeImportSearcher = /*#__PURE__*/function (_Component) {
         itemFormatters: this.itemFormatters,
         headers: this.headers,
         filtersToQueryParams: this.query,
-        defaultOrderBy: "-chequeimportline",
+        defaultOrderBy: "chequeimportline",
         tableTitle: formatMessageWithValues(intl, "CmrCS", "cmr_cs.tableImport", {
           count: count
         })
