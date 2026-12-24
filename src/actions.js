@@ -107,3 +107,17 @@ export function fetchCheckModificationHistory(filters) {
     console.log("payload cheque table ", filters)
     return graphql(payload, 'HISTORY_CHEQUE')
 }
+
+// The duplicates of the last cheque import are kept in the browser, so that their table
+// (cmr_cs.DuplicateChequeListPage) survives a page refresh.
+export const DUPLICATES_CHEQUE_STORAGE_KEY = "duplicatesCheque";
+
+// updatedCheques: the rows of the import answer, [id, code, status, date]
+export const fetchDuplicatesCheque = (updatedCheques) => ({
+    type: 'DUPLICATED_CHEQUE',
+    payload: (updatedCheques || []).map(item => ({
+        chequeImportLineCode: item[1],
+        chequeImportLineDate: item[3],
+        chequeImportLineStatus: item[2],
+    })),
+});

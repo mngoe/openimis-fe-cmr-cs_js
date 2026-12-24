@@ -11,10 +11,20 @@ import {
   Input,
   Dialog,
   DialogContent,
+  DialogActions,
   DialogContentText,
   DialogTitle,
 } from "@material-ui/core";
-import { formatMessageWithValues, formatDateFromISO, baseApiUrl, apiHeaders } from "@openimis/fe-core";
+import {
+  formatMessageWithValues,
+  formatDateFromISO,
+  baseApiUrl,
+  apiHeaders,
+  historyPush,
+  withHistory,
+  withModulesManager,
+} from "@openimis/fe-core";
+import { DUPLICATES_CHEQUE_STORAGE_KEY, fetchDuplicatesCheque } from "../actions";
 import ChequeImportSearcher from "../components/ChequeImportSearcher";
 
 const CREATECHEQUE_URL = `${baseApiUrl}/cs/importfile`;
@@ -95,6 +105,9 @@ class ChequeImportPage extends Component {
             if (this.isMountedFlag) {
               if (reponseJson.success == true) {
                 const cheque = this.transformChequeData(reponseJson.updatedCheques);
+                // the last import's duplicates, for the duplicates table (also after a refresh)
+                localStorage.setItem(DUPLICATES_CHEQUE_STORAGE_KEY, JSON.stringify(reponseJson.updatedCheques));
+                this.props.fetchDuplicatesCheque(reponseJson.updatedCheques);
                 this.setState({
                   uploadState: cheque
                 });
@@ -114,6 +127,10 @@ class ChequeImportPage extends Component {
       console.error(error);
       console.log(error)
     }
+  }
+
+  handleDuplicateNavigation = () => {
+    historyPush(this.props.modulesManager, this.props.history, "cmr_cs.DuplicateChequeListPage", [], null);
   }
 
   render() {
@@ -177,6 +194,13 @@ class ChequeImportPage extends Component {
               </DialogContentText>
             }
              </DialogContent>
+          {!!this.state.uploadState && this.state.uploadState.length > 0 && (
+            <DialogActions>
+              <Button color="primary" variant="contained" onClick={this.handleDuplicateNavigation}>
+                {formatMessageWithValues(intl, "cmr_cs", "duplicateTableList", { count: this.state.uploadState.length })}
+              </Button>
+            </DialogActions>
+          )}
         </Dialog>
         <hr />
         <ChequeImportSearcher/>
@@ -185,4 +209,8 @@ class ChequeImportPage extends Component {
   }
 }
 
-export default injectIntl(withTheme(withStyles(styles)(ChequeImportPage)));
+const mapDispatchToProps = (dispatch) => bindActionCreators({ fetchDuplicatesCheque }, dispatch);
+
+export default withHistory(
+  withModulesManager(connect(null, mapDispatchToProps)(injectIntl(withTheme(withStyles(styles)(ChequeImportPage))))),
+);
