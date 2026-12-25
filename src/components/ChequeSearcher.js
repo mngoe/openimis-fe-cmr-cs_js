@@ -126,7 +126,7 @@ class ChequeSearcher extends Component {
     } = this.props;
     let count = !!this.state.random && this.state.random.value;
     if (!count) {
-      count = myChequesPageInfo.totalCount;
+      count = !!duplicate ? (duplicatesCheque || []).length : myChequesPageInfo.totalCount;
     }
     return (
       <Fragment>

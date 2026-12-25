@@ -4,7 +4,7 @@ import { withTheme, withStyles } from "@material-ui/core/styles";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { injectIntl } from 'react-intl';
-import { fetchCheques } from "../actions";
+import { DUPLICATES_CHEQUE_STORAGE_KEY, fetchCheques, fetchDuplicatesCheque } from "../actions";
 import ChequeSearcher from "../components/ChequeSearcher";
 import {
     ProgressOrError,
@@ -37,7 +37,15 @@ class duplicatesChequeListPage extends Component {
     }
     componentDidMount() {
         // this.query();
-        const storedData = localStorage.getItem('duplicatesCheque');
+        // the duplicates of the last import, kept by ChequeImportPage
+        const storedData = localStorage.getItem(DUPLICATES_CHEQUE_STORAGE_KEY);
+        if (storedData) {
+            try {
+                this.props.fetchDuplicatesCheque(JSON.parse(storedData));
+            } catch (e) {
+                console.error(e);
+            }
+        }
 
     }
 
@@ -93,7 +101,7 @@ const mapStateToProps = state => ({
 
 
 const mapDispatchToProps = dispatch => {
-    return bindActionCreators({ fetchCheques }, dispatch);
+    return bindActionCreators({ fetchCheques, fetchDuplicatesCheque }, dispatch);
 };
 
 export default injectIntl(withTheme(withStyles(styles)(connect(mapStateToProps, mapDispatchToProps)(duplicatesChequeListPage))));
